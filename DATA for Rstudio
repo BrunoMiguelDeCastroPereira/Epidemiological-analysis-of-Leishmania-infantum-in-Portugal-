@@ -1,0 +1,33 @@
+# GLOBAL ANALYSIS OF THE PERCENTAGE OS SEROPOSITIVE CASES
+
+library(ggplot2)
+# Criate new data frame
+dados <- data.frame(
+  Mes = c("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"),
+  Media = c(0.2470, 0.2325, 0.2464, 0.2358, 0.2243, 0.2258, 0.2265, 0.2440, 0.2457, 0.2384, 0.2371, 0.2412),
+  SD = c(0.0206, 0.0303, 0.0319, 0.0211, 0.0269, 0.0274, 0.0156, 0.0159, 0.0209, 0.0215, 0.0153, 0.0174)
+)
+# Order the months correctly
+dados$Mes <- factor(dados$Mes,
+                    levels = c("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
+)
+# Generate the graph
+ggplot(dados, aes(x = Mes, y = Media)) +
+  geom_bar(stat = "identity", fill = "#FFA500", color = "black", width = 0.7) +
+  geom_errorbar(aes(ymin = Media - SD, ymax = Media + SD),
+                width = 0.2, linewidth = 0.6) +
+  theme_classic(base_size = 14) +
+  labs(
+    title = "Average monthly seropositivity rate between 2014–2025",
+    x = "Month",
+    y = "Average seropositivity"
+  ) +
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1),
+    plot.title = element_text(hjust = 0.5, face = "bold", size = 11),
+    axis.title = element_text(face = "bold")
+  ) +
+  coord_cartesian(ylim = c(0.15, 0.30))
+
+
+
