@@ -2,19 +2,19 @@
 
 library(ggplot2)
 # Criate new data frame
-dados <- data.frame(
-  Mes = c("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"),
-  Media = c(0.2470, 0.2325, 0.2464, 0.2358, 0.2243, 0.2258, 0.2265, 0.2440, 0.2457, 0.2384, 0.2371, 0.2412),
+data <- data.frame(
+  Month = c("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"),
+  Average = c(0.2470, 0.2325, 0.2464, 0.2358, 0.2243, 0.2258, 0.2265, 0.2440, 0.2457, 0.2384, 0.2371, 0.2412),
   SD = c(0.0206, 0.0303, 0.0319, 0.0211, 0.0269, 0.0274, 0.0156, 0.0159, 0.0209, 0.0215, 0.0153, 0.0174)
 )
 # Order the months correctly
-dados$Mes <- factor(dados$Mes,
+dados$Month <- factor(data$Month,
                     levels = c("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
 )
 # Generate the graph
-ggplot(dados, aes(x = Mes, y = Media)) +
+ggplot(data, aes(x = Month, y = Average)) +
   geom_bar(stat = "identity", fill = "#FFA500", color = "black", width = 0.7) +
-  geom_errorbar(aes(ymin = Media - SD, ymax = Media + SD),
+  geom_errorbar(aes(ymin = Average - SD, ymax = Average + SD),
                 width = 0.2, linewidth = 0.6) +
   theme_classic(base_size = 14) +
   labs(
@@ -28,6 +28,127 @@ ggplot(dados, aes(x = Mes, y = Media)) +
     axis.title = element_text(face = "bold")
   ) +
   coord_cartesian(ylim = c(0.15, 0.30))
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+# SEROPOSITIVITY BY SEX
+
+library(ggplot2)
+
+# Data
+data <- data.frame(
+  Sex = c("Male", "Female"),
+  Total = c(80777, 62511),
+  N_positive = c(20589, 13292),
+  SD = c(0.0017, 0.0020)
+)
+
+# Calculate % of positives
+data$Pct_positive <- round(data$N_positive / data$Total * 100, 1)
+
+# Add error bars in %
+data$ErrorPct <- data$SD * 100
+
+# Turning sex into a factor for maintaining order
+data$Sex <- factor(data$Sex, levels = data$Sex)
+
+# Bar chart
+ggplot(data, aes(x = Sex, y = Pct_positive)) +
+  geom_bar(stat = "identity", fill = "#FFA500", color = "black", width = 0.6) +
+  geom_errorbar(aes(ymin = Pct_positive - ErrorPct, ymax = Pct_positive + ErrorPct),
+                width = 0.2, color = "black") +
+  scale_y_continuous(breaks = seq(0, 30, by = 5), limits = c(0, 30), expand = c(0, 0)) +
+  theme_classic(base_size = 14) +
+  labs(
+    title = "Seropositivity rates by sex (2014-2025)",
+    x = "Sex",
+    y = "Seropositivity (%)"
+  ) +
+  theme(
+    plot.title = element_text(hjust = 0.5, face = "bold"),
+    panel.grid.major = element_line(color = "gray80", linetype = "solid"),
+    panel.grid.minor = element_blank()
+  )
 
 
 
