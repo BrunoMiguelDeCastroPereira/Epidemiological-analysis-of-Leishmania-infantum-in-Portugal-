@@ -95,6 +95,28 @@ summary(model)
 
 
 
+# calculate outliers
+# Calculate residuals
+residuals <- residuals(model)
+
+# Match the years
+residuals_df <- data.frame(
+  year = data$year,
+  Residual = residuals
+)
+
+# Show residuals
+residuals_df
+
+sd_res <- sd(residuals)
+upper_limit <- 2 * sd_res
+lower_limit <- -2 * sd_res
+
+residuals_df$Outlier <- residuals_df$Residual < lower_limit | residuals_df$Residual > upper_limit
+residuals_df
+
+
+
 
 
 ### SEROPOSITIVITY BY BREED
@@ -248,5 +270,7 @@ ggplot(data, aes(x = Sex, y = Pct_positive)) +
     panel.grid.minor = element_blank()
   )
 
-
+# Chi-square test
+values <- c(80777, 62511)
+chisq.test(values)
 
