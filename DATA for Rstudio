@@ -1,4 +1,4 @@
-# GLOBAL ANALYSIS OF THE PERCENTAGE OS SEROPOSITIVE CASES
+### GLOBAL ANALYSIS OF THE PERCENTAGE OS SEROPOSITIVE CASES
 
 library(ggplot2)
 # Criate new data frame
@@ -33,79 +33,177 @@ ggplot(data, aes(x = Month, y = Average)) +
 
 
 
+### LINEAR REGRESSION MODEL 2014-2025
+
+library(ggplot2)
+library(scales)
+
+# Updated data
+data <- data.frame(
+  year = 2014:2025,
+  positivity_rate = c(0.2615, 0.2249, 0.2267, 0.2269, 0.2217, 0.2285, 0.2340, 0.2364, 0.2278, 0.2345, 0.2532, 0.2595)
+)
+
+# Linear model fitting
+model <- lm(positivity_rate ~ year, data = data)
+
+# Extract coefficients
+coef_intercept <- round(coef(model)[1], 4)
+coef_slope <- round(coef(model)[2], 4)
+
+# Calculate R²
+r2 <- round(summary(model)$r.squared, 3)
+
+# Create the equation as text
+equation <- paste0("y = ", coef_slope, "x + ", coef_intercept, "\nR² = ", r2)
+
+# Graphic
+ggplot(data, aes(x = year, y = positivity_rate)) +
+  geom_point(size = 2, color = "red") +
+  geom_smooth(method = "lm", se = TRUE, color = "#FFA500", fill = "#FFD580") +
+  annotate(
+    "text",
+    x = 2015,
+    y = 0.26,
+    label = equation,
+    hjust = 0,
+    size = 4,
+    color = "black"
+  ) +
+  scale_y_continuous(
+    limits = c(0.20, 0.27),
+    breaks = seq(0.20, 0.27, by = 0.01),
+    labels = percent_format(accuracy = 0.01)
+  ) +
+  scale_x_continuous(breaks = 2014:2025) +
+  labs(
+    title = "Linear regression model (2014–2025)",
+    x = "Year",
+    y = "Seropositivity rate"
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    plot.title = element_text(face = "bold", hjust = 0.5),
+    legend.position = "none"
+  )
+
+# Linear model fitting
+model <- lm(positivity_rate ~ year, data = data)
+
+# Model summary
+summary(model)
+
+
+
+
+
+### SEROPOSITIVITY BY BREED
+
+library(ggplot2)
+
+# Data
+data <- data.frame(
+  breed = c("Breton spaniel", "Boxer", "Labrador retriever", "Pit bull terrier", "Beagle", "German shepherd", "French bulldog", "Podengo", "Pinscher", "Golden retriever", "Jack russel", "Rafeiro alentejano", "Yorkshire terrier"),
+  positivity = c(43.91, 34.69, 28.66, 27.33, 26.02, 25.42, 23.68, 22.54, 18.46, 16.95, 16.60, 16.47, 10.79),
+  SD = c(0.0127, 0.0098, 0.0044, 0.0085, 0.0100, 0.0048, 0.0073, 0.0098, 0.0102, 0.0083, 0.0094, 0.0084, 0.0062)
+)
+
+# Sort breeds by value (descending bars)
+data$breed <- factor(data$breed, levels = data$breed[order(data$positivity, decreasing = TRUE)])
+
+# Graphic
+ggplot(data, aes(x = breed, y = positivity)) +
+  geom_bar(stat = "identity", fill = "#FFA500", color = "black", width = 0.7) +
+  geom_errorbar(aes(ymin = positivity - SD*100, ymax = positivity + SD*100), 
+                width = 0.2, color = "black") +
+  scale_y_continuous(
+    breaks = seq(0, 50, by = 5),
+    limits = c(0, 50),
+    expand = c(0, 0)
+  ) +
+  theme_classic(base_size = 14) +
+  labs(
+    title = "Seropositivity rates by breed (2014-2025)",
+    x = "Dog breed",
+    y = "Seropositivity (%)"
+  ) +
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1),
+    plot.title = element_text(hjust = 0.5, face = "bold")
+  )
+
+
+
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+### SEROPOSITIVITY BY AGE
+
+library(ggplot2)
+library(ggpubr)
+
+# Data 0–14 years
+data_0_14 <- data.frame(
+  age = 0:13,
+  Total = c(11656, 11182, 10590, 10638, 11185, 14096, 11493, 10689, 8543, 9285,
+            5741, 4633, 2901, 1995),
+  N_positive = c(1194, 2257, 2839, 3160, 3328, 3192, 2915, 2737, 2165, 2264,
+                  1347, 1071, 645, 411),
+  SD = c(0.0028, 0.0038, 0.0043, 0.0044, 0.0043, 0.0035, 0.0041, 0.0042,
+                 0.0047, 0.0045, 0.0056, 0.0062, 0.0077, 0.0091)
+)
+
+data_0_14$Pct_positives <- round(data_0_14$N_positive / data_0_14$Total * 100, 1)
+data_0_14$ErrorPct       <- data_0_14$SD * 100
+data_0_14$Age_label   <- factor(
+  paste0("[", data_0_14$age, "-", data_0_14$age + 1, "["),
+  levels = paste0("[", 0:14, "-", 1:15, "[")
+)
+
+ggplot(data_0_14, aes(x = Age_label, y = Pct_positives, group = 1)) +
+  
+  geom_line(color = "#FFA500", size = 0.8) +
+  geom_point(color = "#FFA500", size = 1) +
+  
+  geom_errorbar(
+    aes(ymin = Pct_positives - ErrorPct, ymax = Pct_positives + ErrorPct),
+    width = 0.3, color = "black"
+  ) +
+  
+  geom_smooth(
+    aes(x = as.numeric(Age_label), y = Pct_positives),
+    method = "lm", se = FALSE,
+    color = "black", linetype = "dashed", size = 0.5
+  ) +
+  
+  stat_regline_equation(
+    aes(
+      x = as.numeric(Age_label),
+      y = Pct_positives,
+      label = paste0("atop(", ..eq.label.., ", ", ..rr.label.., ")")
+    ),
+    formula = y ~ x, parse = TRUE,
+    color = "black", label.x = 9, label.y = 30, size = 4
+  ) +
+  
+  scale_y_continuous(
+    breaks = seq(0, 35, 5),
+    limits = c(0, 35),
+    expand = c(0, 0)
+  ) +
+  
+  theme_classic(base_size = 14) +
+  labs(
+    title = "Seropositivity rates by age (2014–2025)",
+    x = "Dog age",
+    y = "Seropositivity (%)"
+  ) +
+  theme(
+    plot.title    = element_text(hjust = 0.5, face = "bold"),
+    axis.text.x   = element_text(angle = 45, hjust = 1),
+    panel.grid.major = element_line(color = "gray80", size = 0.5),
+    panel.grid.minor = element_line(color = "gray90", size = 0.3),
+    legend.position = "none"
+  )
 
 
 
